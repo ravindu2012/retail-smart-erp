@@ -1,7 +1,7 @@
 CREATE TYPE "public"."customer_business_type" AS ENUM('individual', 'company');--> statement-breakpoint
 CREATE TYPE "public"."customer_type" AS ENUM('retail', 'wholesale', 'vip');--> statement-breakpoint
+-- aarif: pending_company_status and pending_companies already created in 0012
 CREATE TYPE "public"."part_condition" AS ENUM('new', 'refurbished', 'used');--> statement-breakpoint
-CREATE TYPE "public"."pending_company_status" AS ENUM('pending_payment', 'pending_approval', 'approved', 'rejected', 'expired');--> statement-breakpoint
 CREATE TYPE "public"."stock_transfer_status" AS ENUM('draft', 'pending_approval', 'approved', 'in_transit', 'completed', 'cancelled');--> statement-breakpoint
 CREATE TABLE "account_notifications" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
@@ -27,29 +27,6 @@ CREATE TABLE "credit_transactions" (
 	"payment_deposit_id" uuid,
 	"subscription_id" uuid,
 	"created_at" timestamp DEFAULT now() NOT NULL
-);
---> statement-breakpoint
-CREATE TABLE "pending_companies" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"account_id" uuid NOT NULL,
-	"name" varchar(255) NOT NULL,
-	"slug" varchar(100) NOT NULL,
-	"email" varchar(255),
-	"phone" varchar(50),
-	"address" text,
-	"business_type" "business_type" NOT NULL,
-	"country" varchar(2) NOT NULL,
-	"date_format" varchar(20) NOT NULL,
-	"time_format" varchar(10) NOT NULL,
-	"tier_id" uuid NOT NULL,
-	"billing_cycle" varchar(20) DEFAULT 'monthly' NOT NULL,
-	"status" "pending_company_status" DEFAULT 'pending_payment' NOT NULL,
-	"payment_deposit_id" uuid,
-	"expires_at" timestamp NOT NULL,
-	"admin_notes" text,
-	"rejection_reason" text,
-	"created_at" timestamp DEFAULT now() NOT NULL,
-	"updated_at" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "pos_profiles" (
@@ -216,7 +193,6 @@ ALTER TABLE "items" ADD COLUMN "warranty_months" integer;--> statement-breakpoin
 ALTER TABLE "items" ADD COLUMN "image_url" text;--> statement-breakpoint
 ALTER TABLE "items" ADD COLUMN "superseded_by" uuid;--> statement-breakpoint
 ALTER TABLE "payment_deposits" ADD COLUMN "is_wallet_deposit" boolean DEFAULT false NOT NULL;--> statement-breakpoint
-ALTER TABLE "payment_deposits" ADD COLUMN "pending_company_id" uuid;--> statement-breakpoint
 ALTER TABLE "pricing_tiers" ADD COLUMN "currency" varchar(3) DEFAULT 'USD' NOT NULL;--> statement-breakpoint
 ALTER TABLE "purchases" ADD COLUMN "warehouse_id" uuid;--> statement-breakpoint
 ALTER TABLE "sales" ADD COLUMN "warehouse_id" uuid;--> statement-breakpoint
@@ -230,8 +206,6 @@ ALTER TABLE "account_notifications" ADD CONSTRAINT "account_notifications_accoun
 ALTER TABLE "credit_transactions" ADD CONSTRAINT "credit_transactions_account_id_accounts_id_fk" FOREIGN KEY ("account_id") REFERENCES "public"."accounts"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "credit_transactions" ADD CONSTRAINT "credit_transactions_payment_deposit_id_payment_deposits_id_fk" FOREIGN KEY ("payment_deposit_id") REFERENCES "public"."payment_deposits"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "credit_transactions" ADD CONSTRAINT "credit_transactions_subscription_id_subscriptions_id_fk" FOREIGN KEY ("subscription_id") REFERENCES "public"."subscriptions"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "pending_companies" ADD CONSTRAINT "pending_companies_account_id_accounts_id_fk" FOREIGN KEY ("account_id") REFERENCES "public"."accounts"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "pending_companies" ADD CONSTRAINT "pending_companies_tier_id_pricing_tiers_id_fk" FOREIGN KEY ("tier_id") REFERENCES "public"."pricing_tiers"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "pos_profiles" ADD CONSTRAINT "pos_profiles_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "pos_profiles" ADD CONSTRAINT "pos_profiles_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "pos_profiles" ADD CONSTRAINT "pos_profiles_warehouse_id_warehouses_id_fk" FOREIGN KEY ("warehouse_id") REFERENCES "public"."warehouses"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
