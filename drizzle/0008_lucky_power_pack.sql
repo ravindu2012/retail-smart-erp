@@ -1,32 +1,5 @@
-CREATE TYPE "public"."activity_action" AS ENUM('create', 'update', 'delete', 'status_change', 'submit', 'approve', 'reject', 'cancel', 'convert', 'login', 'logout', 'print', 'export');--> statement-breakpoint
+-- aarif: activity_action, activity_logs, estimate_templates, insurance_estimate_attachments already created in 0005
 CREATE TYPE "public"."recurrence_pattern" AS ENUM('none', 'daily', 'weekly', 'biweekly', 'monthly');--> statement-breakpoint
-CREATE TABLE "activity_logs" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"tenant_id" uuid NOT NULL,
-	"user_id" uuid,
-	"action" "activity_action" NOT NULL,
-	"entity_type" varchar(50) NOT NULL,
-	"entity_id" uuid,
-	"entity_name" varchar(255),
-	"description" text,
-	"metadata" jsonb,
-	"ip_address" varchar(45),
-	"user_agent" text,
-	"created_at" timestamp DEFAULT now() NOT NULL
-);
---> statement-breakpoint
-CREATE TABLE "estimate_templates" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"tenant_id" uuid NOT NULL,
-	"name" varchar(255) NOT NULL,
-	"description" text,
-	"items_template" jsonb DEFAULT '[]' NOT NULL,
-	"is_active" boolean DEFAULT true NOT NULL,
-	"created_by" uuid,
-	"created_at" timestamp DEFAULT now() NOT NULL,
-	"updated_at" timestamp DEFAULT now() NOT NULL
-);
---> statement-breakpoint
 CREATE TABLE "held_sales" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"tenant_id" uuid NOT NULL,
@@ -43,20 +16,7 @@ CREATE TABLE "held_sales" (
 	"created_at" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "insurance_estimate_attachments" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"tenant_id" uuid NOT NULL,
-	"estimate_id" uuid NOT NULL,
-	"file_name" varchar(255) NOT NULL,
-	"file_type" varchar(100) NOT NULL,
-	"file_size" integer NOT NULL,
-	"file_path" text NOT NULL,
-	"file_hash" varchar(64),
-	"category" varchar(50),
-	"description" text,
-	"uploaded_by" uuid,
-	"created_at" timestamp DEFAULT now() NOT NULL
-);
+ALTER TABLE "insurance_estimate_attachments" ADD COLUMN IF NOT EXISTS "file_hash" varchar(64);
 --> statement-breakpoint
 CREATE TABLE "vehicle_ownership_history" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
@@ -117,17 +77,10 @@ ALTER TABLE "work_orders" ADD COLUMN "customer_name" varchar(255);--> statement-
 ALTER TABLE "work_orders" ADD COLUMN "vehicle_plate" varchar(20);--> statement-breakpoint
 ALTER TABLE "work_orders" ADD COLUMN "vehicle_description" varchar(255);--> statement-breakpoint
 ALTER TABLE "work_orders" ADD COLUMN "assigned_to_name" varchar(255);--> statement-breakpoint
-ALTER TABLE "activity_logs" ADD CONSTRAINT "activity_logs_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "activity_logs" ADD CONSTRAINT "activity_logs_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "estimate_templates" ADD CONSTRAINT "estimate_templates_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "estimate_templates" ADD CONSTRAINT "estimate_templates_created_by_users_id_fk" FOREIGN KEY ("created_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "held_sales" ADD CONSTRAINT "held_sales_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "held_sales" ADD CONSTRAINT "held_sales_customer_id_customers_id_fk" FOREIGN KEY ("customer_id") REFERENCES "public"."customers"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "held_sales" ADD CONSTRAINT "held_sales_vehicle_id_vehicles_id_fk" FOREIGN KEY ("vehicle_id") REFERENCES "public"."vehicles"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "held_sales" ADD CONSTRAINT "held_sales_held_by_users_id_fk" FOREIGN KEY ("held_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "insurance_estimate_attachments" ADD CONSTRAINT "insurance_estimate_attachments_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "insurance_estimate_attachments" ADD CONSTRAINT "insurance_estimate_attachments_estimate_id_insurance_estimates_id_fk" FOREIGN KEY ("estimate_id") REFERENCES "public"."insurance_estimates"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "insurance_estimate_attachments" ADD CONSTRAINT "insurance_estimate_attachments_uploaded_by_users_id_fk" FOREIGN KEY ("uploaded_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "vehicle_ownership_history" ADD CONSTRAINT "vehicle_ownership_history_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "public"."tenants"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "vehicle_ownership_history" ADD CONSTRAINT "vehicle_ownership_history_vehicle_id_vehicles_id_fk" FOREIGN KEY ("vehicle_id") REFERENCES "public"."vehicles"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "vehicle_ownership_history" ADD CONSTRAINT "vehicle_ownership_history_customer_id_customers_id_fk" FOREIGN KEY ("customer_id") REFERENCES "public"."customers"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
